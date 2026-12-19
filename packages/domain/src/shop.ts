@@ -25,12 +25,12 @@ export function shopServicePayload(data: Record<string, unknown>): Record<string
       if (value === null) { result[key] = ''; continue; }
       if (typeof value !== 'string' || value.length > 10000) throw new Error('shop.invalid');
     }
-    if (key === 'included_task_ids' && (!Array.isArray(value) || value.length > 100 || value.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)))) throw new Error('shop.invalid');
+    if (key === 'included_task_ids' && (!Array.isArray(value) || value.length > 100 || value.some(id => typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,36}$/.test(id)))) throw new Error('shop.invalid');
     if (key === 'bundle_items') {
       if (!Array.isArray(value) || value.length > 100) throw new Error('shop.invalid');
       const seen = new Set<string>();
       result[key] = value.map(item => {
-        if (!item || typeof item.service_id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.service_id) || seen.has(item.service_id) || typeof item.quantity !== 'number' || !Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 100000 || Math.abs(item.quantity * 1000 - Math.round(item.quantity * 1000)) > 1e-7) throw new Error('shop.invalid');
+        if (!item || typeof item.service_id !== 'string' || !/^[A-Za-z0-9_-]{1,36}$/.test(item.service_id) || seen.has(item.service_id) || typeof item.quantity !== 'number' || !Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 100000 || Math.abs(item.quantity * 1000 - Math.round(item.quantity * 1000)) > 1e-7) throw new Error('shop.invalid');
         seen.add(item.service_id);
         return { service_id: item.service_id, quantity: item.quantity };
       });

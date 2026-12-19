@@ -22,7 +22,6 @@ export const resources = {
   financial_entries: { permission: 'finance.read', group: 'finance', fields: ['entry_kind', 'signed_amount_minor', 'currency', 'created_at'], search: ['source_key'], detail: ['payment_id', 'refund_id', 'transfer_id', 'payout_id', 'provider_id'] },
   reviews: { permission: 'reviews.read', group: 'support', fields: ['mission_id', 'rating', 'publication_status', 'created_at'], search: ['comment'], detail: ['client_id', 'comment'] },
   disputes: { permission: 'disputes.read', group: 'support', fields: ['booking_id', 'kind', 'status', 'created_at'], search: ['description'], detail: ['opened_by', 'description', 'decision', 'resolved_by'] },
-  support_conversations: { permission: 'support.read', group: 'support', fields: ['conversation_id', 'user_id', 'status', 'created_at'], search: ['conversation_id'], detail: ['booking_id', 'account_id'] },
   audit_logs: { permission: 'audit.read', group: 'system', fields: ['action', 'target_type', 'result', 'created_at'], search: ['action', 'target_type'], detail: ['actor_id', 'actor_type', 'target_id', 'reason', 'correlation_id'] },
   ...billingResources,
 } as const;

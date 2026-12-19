@@ -3,7 +3,7 @@ import { Alert, Box, Button, Typography } from '@mui/material';
 import { ArrayInput, AutocompleteInput, DateTimeInput, FormDataConsumer, NumberInput, ReferenceInput, SelectInput, SimpleForm, SimpleFormIterator, SaveButton, Toolbar, required, useLocaleState, useNotify, usePermissions, useTranslate } from 'react-admin';
 import { billingChoices } from '@wafou/domain';
 import { PricingPreview } from './BillingForms';
-import { supabase } from './supabase';
+import { api } from './api';
 import { money } from './components';
 import { ServiceIcon } from './ServiceIcon';
 import { PreviewFormObserver, previewErrorMessage, usePreviewState } from './previewState';
@@ -25,7 +25,7 @@ export function ShopPricingPreview() {
  if(!permissions.includes('catalog.read')||!permissions.includes('finance.read')) return <Alert severity="warning">{t('app.errors.accessDenied')}</Alert>;
  async function simulate(data:Record<string,unknown>) {
   await run(async()=>{
-   const {data:preview,error}=await supabase.rpc('admin_shop_preview',{p_cart:data});
+   const {data:preview,error}=await api.rpc('admin_shop_preview',{p_cart:data});
    if(error) throw error;
    return preview as Preview;
   },error=>notify(previewErrorMessage(error),{type:'error'}));

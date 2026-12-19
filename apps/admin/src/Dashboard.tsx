@@ -8,7 +8,7 @@ import PeopleOutline from '@mui/icons-material/PeopleOutline';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 import CleaningServicesOutlined from '@mui/icons-material/CleaningServicesOutlined';
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
-import { supabase } from './supabase';
+import { api } from './api';
 import { money, Status } from './components';
 import { formatDate } from './formatDate';
 
@@ -29,8 +29,8 @@ export function Dashboard() {
   const load = useCallback(async () => {
     setLoading(true); setError(false);
     try {
-      const result = await supabase.rpc('admin_dashboard');
-      if (result.error) setError(true); else setData(result.data as Overview);
+      const result = await api.dashboard();
+      if (result.error) setError(true); else setData(result.data as unknown as Overview);
     } catch { setError(true); } finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);

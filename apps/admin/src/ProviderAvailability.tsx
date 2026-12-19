@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Alert,Box,CircularProgress,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,Typography} from '@mui/material';
 import {useLocaleState,useRecordContext,useTranslate} from 'react-admin';
-import {supabase} from './supabase';
+import { api } from './api';
 import type {ProviderAgenda} from '@wafou/domain';
 
 export function ProviderAvailability() {
@@ -9,7 +9,7 @@ export function ProviderAvailability() {
  const [agenda,setAgenda]=useState<ProviderAgenda>();const [error,setError]=useState(false);const [loading,setLoading]=useState(true);
  useEffect(()=>{
   let active=true;setLoading(true);setError(false);setAgenda(undefined);
-  if(provider?.id)void Promise.resolve(supabase.rpc('provider_availability',{p_provider_id:provider.id})).then(({data,error:failure})=>{
+  if(provider?.id)void Promise.resolve(api.rpc('provider_availability',{p_provider_id:provider.id})).then(({data,error:failure})=>{
    if(!active)return;if(failure||!data||!Array.isArray(data.slots))setError(true);else setAgenda(data);setLoading(false);
   }).catch(()=>{if(active){setError(true);setLoading(false);}});
   else setLoading(false);

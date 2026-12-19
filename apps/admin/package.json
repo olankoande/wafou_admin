@@ -16,14 +16,14 @@
     "@emotion/styled": "^11.14.0",
     "@mui/material": "^7.3.0",
     "@mui/icons-material": "^7.3.0",
-    "@supabase/supabase-js": "2.95.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-admin": "5.15.4",
     "ra-i18n-polyglot": "5.15.4",
     "ra-language-english": "5.15.4",
     "ra-language-french": "5.15.4",
-    "react-router-dom": "6.30.3"
+    "react-router-dom": "6.30.3",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
@@ -33,6 +33,7 @@
     "@vitejs/plugin-react": "5.1.2",
     "typescript": "~5.9.3",
     "vite": "7.3.1",
-    "vitest": "3.2.4"
+    "vitest": "3.2.4",
+    "@types/qrcode": "^1.5.5"
   }
 }

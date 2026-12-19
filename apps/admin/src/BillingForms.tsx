@@ -3,7 +3,7 @@ import { ArrayInput, AutocompleteInput, Create, DateTimeInput, Edit, FormDataCon
   SelectInput, SimpleForm, SimpleFormIterator, TextInput, required, useLocaleState, usePermissions,
   useResourceContext, useTranslate, Toolbar, SaveButton, useNotify } from 'react-admin';
 import { billingChoices, billingFields, decimalToHundredths, formatHundredths, isBillingResource } from '@wafou/domain';
-import { supabase } from './supabase';
+import { api } from './api';
 import { money } from './components';
 import { PreviewFormObserver, previewErrorMessage, usePreviewState } from './previewState';
 
@@ -66,7 +66,7 @@ export function PricingPreview() {
   if (!permissions.includes('catalog.read') || !permissions.includes('finance.read')) return <Alert severity="warning">{t('app.errors.accessDenied')}</Alert>;
   async function simulate(data: Record<string,unknown>) {
     await run(async()=>{
-      const { data:preview,error }=await supabase.rpc('admin_pricing_preview',{p_cart:data});
+      const { data:preview,error }=await api.rpc('admin_pricing_preview',{p_cart:data});
       if(error) throw error;
       return preview as Preview;
     },error=>notify(previewErrorMessage(error),{type:'error'}));

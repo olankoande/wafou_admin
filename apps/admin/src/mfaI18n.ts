@@ -1,0 +1,28 @@
+export const mfaMessages = {
+  fr: {
+    otpTitle: 'Vérification en deux étapes',
+    otpHelp: "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    recoveryHelp: 'Saisissez un de vos codes de secours (usage unique).',
+    code: 'Code', recoveryCode: 'Code de secours', verify: 'Vérifier', useRecovery: 'Utiliser un code de secours', useApp: "Utiliser l'application d'authentification",
+    invalid: 'Code invalide ou expiré. Réessayez.',
+    setupTitle: 'Activer la vérification en deux étapes',
+    setupHelp: "L'administration exige une seconde vérification. Scannez ce QR code avec une application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…), puis saisissez le code affiché.",
+    manualKey: 'Clé de configuration manuelle', activate: 'Activer',
+    codesTitle: 'Codes de secours',
+    codesHelp: "Conservez ces codes dans un endroit sûr. Chacun ne sert qu'une fois et ne sera plus affiché.",
+    continue: "J'ai conservé mes codes", cancel: 'Retour',
+  },
+  en: {
+    otpTitle: 'Two-step verification',
+    otpHelp: 'Enter the 6-digit code shown by your authenticator app.',
+    recoveryHelp: 'Enter one of your recovery codes (single use).',
+    code: 'Code', recoveryCode: 'Recovery code', verify: 'Verify', useRecovery: 'Use a recovery code', useApp: 'Use the authenticator app',
+    invalid: 'Invalid or expired code. Please try again.',
+    setupTitle: 'Turn on two-step verification',
+    setupHelp: 'The administration requires a second verification. Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…), then enter the code it shows.',
+    manualKey: 'Manual setup key', activate: 'Turn on',
+    codesTitle: 'Recovery codes',
+    codesHelp: 'Keep these codes somewhere safe. Each can be used once and will not be shown again.',
+    continue: 'I have saved my codes', cancel: 'Back',
+  },
+} as const;

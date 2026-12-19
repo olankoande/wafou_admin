@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {Alert,Avatar,Box,Button,TextField,Typography} from '@mui/material';
 import {useGetIdentity,useNotify,usePermissions,useRefresh,useTranslate,type RaRecord} from 'react-admin';
-import {PROFILE_PHOTO_BUCKET,PROFILE_PHOTO_LIMIT,profilePhotoTypes,validPhotoInput} from '@wafou/domain';
-import {supabase} from './supabase';
+import {PROFILE_PHOTO_LIMIT,profilePhotoTypes,validPhotoInput} from '@wafou/domain';
+import {api} from './api';
 
 async function preparePhoto(file:File):Promise<Blob> {
  if(!validPhotoInput(file.type,file.size))throw new Error('photo.invalid');
@@ -22,30 +22,30 @@ export function ProfilePhoto({profile,onSaved}:{profile:RaRecord;onSaved?:()=>vo
  const t=useTranslate();const notify=useNotify();const refresh=useRefresh();const {data:identity}=useGetIdentity();const {permissions=[]}=usePermissions<string[]>();
  const canEdit=identity?.id===profile.user_id||permissions.includes('accounts.manage');
  const [url,setUrl]=useState<string>();const [loadError,setLoadError]=useState(false);const [file,setFile]=useState<File>();const [reason,setReason]=useState('');const [busy,setBusy]=useState(false);
- const pending=useRef<{file:File;path:string}|null>(null);
+ const pending=useRef<{file:File;fileId:string}|null>(null);
  useEffect(()=>{
-  let active=true;setUrl(undefined);setLoadError(false);
-  if(profile.photo_path)void supabase.storage.from(PROFILE_PHOTO_BUCKET).createSignedUrl(profile.photo_path,90).then(({data,error})=>{
-   if(!active)return;if(error||!data?.signedUrl)setLoadError(true);else setUrl(data.signedUrl);
-  }).catch(()=>{if(active)setLoadError(true);});
-  return()=>{active=false;};
- },[profile.photo_path,profile.id]);
+  let active=true;let created:string|undefined;setUrl(undefined);setLoadError(false);
+  if(profile.photo_file_id)void api.profilePhoto(String(profile.photo_file_id)).then(blob=>{
+   if(!active)return;if(!blob)setLoadError(true);else{created=URL.createObjectURL(blob);setUrl(created);}
+  });
+  return()=>{active=false;if(created)URL.revokeObjectURL(created);};
+ },[profile.photo_file_id,profile.id]);
  useEffect(()=>{setFile(undefined);setReason('');pending.current=null;},[profile.id]);
  async function save(remove=false) {
   if(busy||!canEdit||(!remove&&!file))return;
   if(identity?.id!==profile.user_id&&reason.trim().length<3){notify('billing.errors.reason',{type:'warning'});return;}
   setBusy(true);
   try {
-   let path:string|null=null;
+   let fileId:string|null=null;
    if(!remove&&file){
-    if(pending.current?.file===file)path=pending.current.path;
+    if(pending.current?.file===file)fileId=pending.current.fileId;
     else {
-     const blob=await preparePhoto(file);path=`${profile.user_id}/${crypto.randomUUID()}.jpg`;
-     const {error}=await supabase.storage.from(PROFILE_PHOTO_BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'0',upsert:false});
-     if(error)throw error;pending.current={file,path};
+     const blob=await preparePhoto(file);
+     const uploaded=await api.uploadProfilePhoto(blob);
+     if(uploaded.error)throw uploaded.error;fileId=uploaded.data.$id;pending.current={file,fileId};
     }
    }
-   const {error}=await supabase.rpc('set_profile_photo',{p_profile_id:profile.id,p_path:path,p_expected_version:profile.version,p_reason:reason.trim()||null});
+   const {error}=await api.rpc('set_profile_photo',{p_profile_id:profile.id,p_file_id:fileId,p_expected_version:profile.version,p_reason:reason.trim()||null});
    if(error){if(error.code==='40001'){notify('app.errors.conflict',{type:'error'});refresh();return;}throw error;}
    setFile(undefined);pending.current=null;setReason('');notify('photo.success',{type:'success'});refresh();onSaved?.();
   }catch(error){notify(error instanceof Error&&error.message==='photo.invalid'?'photo.invalid':'photo.failed',{type:'error'});}
@@ -54,7 +54,7 @@ export function ProfilePhoto({profile,onSaved}:{profile:RaRecord;onSaved?:()=>vo
  return <Box sx={{p:2,mb:2,border:1,borderColor:'divider',borderRadius:2,maxWidth:680}}>
   <Typography component="h2" variant="h6" sx={{mb:2}}>{t('photo.title')}</Typography>
   <Avatar src={url} alt={t('photo.title')} sx={{width:100,height:100,mb:2}} imgProps={{onError:()=>setLoadError(true)}}>{String(profile.display_name??'').slice(0,1)}</Avatar>
-  {!profile.photo_path&&<Typography>{t('photo.missing')}</Typography>}
+  {!profile.photo_file_id&&<Typography>{t('photo.missing')}</Typography>}
   {loadError&&<Alert severity="warning">{t('photo.failed')}</Alert>}
   {canEdit?<>
    <Alert severity="info" sx={{my:2}}>{t('photo.notice')}</Alert>
@@ -62,7 +62,7 @@ export function ProfilePhoto({profile,onSaved}:{profile:RaRecord;onSaved?:()=>vo
    {file&&<Typography sx={{overflowWrap:'anywhere'}}>{file.name}</Typography>}
    <TextField label={t('photo.reason')} value={reason} onChange={event=>setReason(event.target.value)} disabled={busy} fullWidth sx={{my:2}} inputProps={{maxLength:1000}}/>
    <Box sx={{display:'flex',flexWrap:'wrap',gap:1}}><Button variant="contained" disabled={busy||!file} onClick={()=>void save()}>{t('photo.save')}</Button>
-   {profile.photo_path&&<Button disabled={busy} onClick={()=>void save(true)}>{t('photo.remove')}</Button>}</Box>
+   {profile.photo_file_id&&<Button disabled={busy} onClick={()=>void save(true)}>{t('photo.remove')}</Button>}</Box>
   </>:<Typography variant="body2" color="text.secondary">{t('photo.readOnly')}</Typography>}
  </Box>;
 }

@@ -2,7 +2,7 @@ import { useRef,useState } from 'react';
 import { Alert,Button,Dialog,DialogActions,DialogContent,DialogTitle,TextField } from '@mui/material';
 import { useGetIdentity,useNotify,usePermissions,useRecordContext,useRefresh,useTranslate } from 'react-admin';
 import { accountStatusPayload,canChangeAccountStatus } from '@wafou/domain';
-import { supabase } from './supabase';
+import { api } from './api';
 
 export function AccountStatusAction({label:_label}:{label?:string}) {
  const record=useRecordContext();const {data:identity}=useGetIdentity();const {permissions=[]}=usePermissions<string[]>();
@@ -25,7 +25,7 @@ export function AccountStatusAction({label:_label}:{label?:string}) {
   catch(error) { notify(error instanceof Error?error.message:'accounts.errors.invalid',{type:'warning'});return; }
   setSaving(true);
   try {
-   const {error}=await supabase.rpc('admin_set_account_status',payload);
+   const {error}=await api.rpc('set_account_status',payload);
    if(error) {
     if(error.code&&error.code!=='PGRST000'&&error.code!=='PGRST001') pending.current=null;
     const key=error.code==='40001'?'app.errors.conflict':error.code==='42501'?'app.errors.accessDenied':
