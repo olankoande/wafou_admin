@@ -22,7 +22,7 @@
     "ra-i18n-polyglot": "5.15.4",
     "ra-language-english": "5.15.4",
     "ra-language-french": "5.15.4",
-    "react-router-dom": "6.30.3",
+    "react-router-dom": "6.30.6",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
